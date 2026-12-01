@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodExpress: Restaurante Digital Acessível</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & OpenDyslexic fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#ef4444',
+                            600: '#d91625', // Contraste AA/AAA aprimorado
+                            700: '#b91220',
+                            orange: '#ea580c'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* =========================================================
+           ESTILOS BASE & ACESSIBILIDADE UNIVERSAL (WCAG 2.1 AA/AAA)
+           ========================================================= */
+        :root {
+            --font-scale: 1;
+        }
+
+        html {
+            font-size: calc(16px * var(--font-scale));
+            scroll-behavior: smooth;
+        }
+
+        /* Indicadores de foco altamente visíveis para navegação por teclado */
+        *:focus-visible {
+            outline: 3px solid #2563eb !important;
+            outline-offset: 3px !important;
+            box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.25) !important;
+        }
+
+        /* Skip Link (Pular para o conteúdo principal) */
+        .skip-link {
+            position: fixed;
+            top: -120px;
+            left: 16px;
+            z-index: 100;
+            background: #111827;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 3px solid #facc15;
+            transition: top 0.2s ease;
+        }
+        .skip-link:focus {
+            top: 16px;
+        }
+
+        /* Ocultar barra de rolagem horizontal nas abas mantendo funcionalidade */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Animação suave para os cards */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .animate-card {
+            animation: fadeInScale 0.3s ease-out forwards;
+        }
+
+        /* ---------------------------------------------------------
+           MODO 1: ALTO CONTRASTE (FUNDO PRETO + AMARELO/BRANCO)
+           --------------------------------------------------------- */
+        html.a11y-high-contrast,
+        html.a11y-high-contrast body {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+        }
+
+        html.a11y-high-contrast header,
+        html.a11y-high-contrast nav,
+        html.a11y-high-contrast footer,
+        html.a11y-high-contrast article,
+        html.a11y-high-contrast section > div,
+        html.a11y-high-contrast #a11y-panel,
+        html.a11y-high-contrast #product-modal > div,
+        html.a11y-high-contrast #cart-drawer > div:last-child,
+        html.a11y-high-contrast #tracking-modal > div,
+        html.a11y-high-contrast #empty-state,
+        html.a11y-high-contrast .bg-white,
+        html.a11y-high-contrast .bg-gray-50,
+        html.a11y-high-contrast .bg-gray-100 {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+            border-color: #ffff00 !important;
+            background-image: none !important;
+        }
+
+        html.a11y-high-contrast h1,
+        html.a11y-high-contrast h2,
+        html.a11y-high-contrast h3,
+        html.a11y-high-contrast h4,
+        html.a11y-high-contrast strong,
+        html.a11y-high-contrast .text-brand-600,
+        html.a11y-high-contrast .text-amber-500,
+        html.a11y-high-contrast .text-green-600 {
+            color: #ffff00 !important;
+        }
+
+        html.a11y-high-contrast p,
+        html.a11y-high-contrast span,
+        html.a11y-high-contrast label,
+        html.a11y-high-contrast .text-gray-500,
+        html.a11y-high-contrast .text-gray-600,
+        html.a11y-high-contrast .text-gray-700,
+        html.a11y-high-contrast .text-gray-800,
+        html.a11y-high-contrast .text-gray-900 {
+            color: #ffffff !important;
+        }
+
+        html.a11y-high-contrast button,
+        html.a11y-high-contrast a,
+        html.a11y-high-contrast input,
+        html.a11y-high-contrast textarea {
+            border: 2px solid #ffff00 !important;
+        }
+
+        html.a11y-high-contrast button.bg-brand-600,
+        html.a11y-high-contrast .tab-btn.active {
+            background-color: #ffff00 !important;
+            color: #000000 !important;
+        }
+
+        html.a11y-high-contrast button.bg-brand-600 *,
+        html.a11y-high-contrast .tab-btn.active * {
+            color: #000000 !important;
+        }
+
+        html.a11y-high-contrast *:focus-visible {
+            outline: 4px solid #00ffff !important;
+            outline-offset: 3px !important;
+        }
+
+        /* ---------------------------------------------------------
+           MODO 2: ESCALA DE CINZA
+           --------------------------------------------------------- */
+        html.a11y-grayscale {
+            filter: grayscale(100%) !important;
+        }
+
+        /* ---------------------------------------------------------
+           MODO 3: DISLEXIA / LEITURA FACILITADA
+           --------------------------------------------------------- */
+        html.a11y-dyslexia,
+        html.a11y-dyslexia body,
+        html.a11y-dyslexia * {
+            font-family: Verdana, Tahoma, 'Segoe UI', Arial, sans-serif !important;
+            letter-spacing: 0.06em !important;
+            word-spacing: 0.14em !important;
+            line-height: 1.75 !important;
+        }
+
+        /* ---------------------------------------------------------
+           MODO 4: DESTACAR LINKS E ELEMENTOS INTERATIVOS
+           --------------------------------------------------------- */
+        html.a11y-highlight-links a,
+        html.a11y-highlight-links button,
+        html.a11y-highlight-links input,
+        html.a11y-highlight-links textarea,
+        html.a11y-highlight-links [role="tab"] {
+            outline: 2px dashed #2563eb !important;
+            outline-offset: 2px !important;
+            text-decoration: underline !important;
+            text-underline-offset: 4px !important;
+        }
+
+        /* ---------------------------------------------------------
+           MODO 5: REDUZIR ANIMAÇÕES E MOVIMENTOS
+           --------------------------------------------------------- */
+        html.a11y-reduce-motion *,
+        html.a11y-reduce-motion *::before,
+        html.a11y-reduce-motion *::after {
+            animation-duration: 0.001ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.001ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* ---------------------------------------------------------
+           MODO 6: RÉGUA / GUIA DE LEITURA HORIZONTAL
+           --------------------------------------------------------- */
+        #reading-guide-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            height: 44px;
+            background: rgba(250, 204, 21, 0.22);
+            border-top: 2px solid #eab308;
+            border-bottom: 2px solid #eab308;
+            pointer-events: none;
+            z-index: 90;
+            transform: translateY(-50%);
+            display: none;
+        }
+        html.a11y-reading-guide #reading-guide-bar {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
+
+    <!-- Link para Pular Direto ao Conteúdo (Teclado / Leitores de Tela) -->
+    <a href="#main-content" class="skip-link">Pular para o conteúdo principal do cardápio</a>
+
+    <!-- Região ARIA Live para Leitores de Tela (NVDA, JAWS, VoiceOver) -->
+    <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Régua Guia de Leitura Horizontal -->
+    <div id="reading-guide-bar" aria-hidden="true"></div>
+
+    <!-- Notificação Toast (Substitui alert) -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-11/12 max-w-sm" aria-hidden="true"></div>
+
+    <!-- =========================================================
+         BARRA SUPERIOR DE ACESSIBILIDADE RÁPIDA + MENU FLUTUANTE
+         ========================================================= -->
+    <div class="bg-gray-900 text-white text-xs border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <span class="font-bold flex items-center gap-1.5 text-amber-300">
+                    <i class="ph-fill ph-person-arms-spread text-base" aria-hidden="true"></i>
+                    Acessibilidade Universal
+                </span>
+                <span class="hidden sm:inline text-gray-400">|</span>
+                <span class="hidden sm:inline text-gray-300">Atalho: <kbd class="px-1.5 py-0.5 bg-gray-800 border border-gray-700 rounded text-[11px] font-mono">Alt + A</kbd></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Leitor de Voz Rápido -->
+                <button 
+                    type="button"
+                    id="quick-tts-btn"
+                    onclick="readPageContent()"
+                    aria-label="Ouvir cardápio em voz alta"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold transition-colors"
+                >
+                    <i class="ph-fill ph-speaker-high text-sm" aria-hidden="true"></i>
+                    <span id="quick-tts-label">Ouvir Cardápio</span>
+                </button>
+
+                <!-- Botão Abrir Menu Completo de Acessibilidade -->
+                <button 
+                    type="button"
+                    id="open-a11y-btn"
+                    aria-expanded="false"
+                    aria-controls="a11y-panel"
+                    onclick="toggleA11yPanel()"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold transition-colors"
+                >
+                    <i class="ph-bold ph-wheelchair text-sm" aria-hidden="true"></i>
+                    <span>Opções de Acessibilidade</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Painel Flutuante de Acessibilidade Universal -->
+    <aside 
+        id="a11y-panel" 
+        role="dialog" 
+        aria-modal="true" 
+        aria-labelledby="a11y-panel-title"
+        class="fixed top-14 right-4 z-50 w-[calc(100vw-2rem)] max-w-md bg-white border-2 border-gray-900 rounded-3xl shadow-2xl p-5 hidden max-h-[85vh] overflow-y-auto"
+    >
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-200">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+                    <i class="ph-fill ph-person-arms-spread text-xl" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <h2 id="a11y-panel-title" class="text-base font-extrabold text-gray-900">Painel de Acessibilidade</h2>
+                    <p class="text-[11px] text-gray-500">Personalize sua experiência (WCAG 2.1)</p>
+                </div>
+            </div>
+            <button 
+                type="button" 
+                onclick="toggleA11yPanel(false)" 
+                aria-label="Fechar painel de acessibilidade"
+                class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center justify-center"
+            >
+                <i class="ph-bold ph-x text-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="space-y-4">
+            <!-- 1. Tamanho da Fonte -->
+            <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200">
+                <span class="block text-xs font-extrabold uppercase tracking-wider text-gray-700 mb-2.5">Tamanho do Texto</span>
+                <div class="grid grid-cols-4 gap-2" role="group" aria-label="Controle de tamanho da fonte">
+                    <button type="button" onclick="setFontScale(0.9)" data-scale="0.9" class="font-scale-btn py-2 px-2 rounded-xl border border-gray-300 bg-white text-xs font-extrabold hover:bg-gray-100" aria-label="Diminuir fonte A menos">A-</button>
+                    <button type="button" onclick="setFontScale(1)" data-scale="1" class="font-scale-btn py-2 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 text-xs font-extrabold" aria-label="Fonte tamanho normal">A</button>
+                    <button type="button" onclick="setFontScale(1.15)" data-scale="1.15" class="font-scale-btn py-2 px-2 rounded-xl border border-gray-300 bg-white text-sm font-extrabold hover:bg-gray-100" aria-label="Aumentar fonte A mais">A+</button>
+                    <button type="button" onclick="setFontScale(1.3)" data-scale="1.3" class="font-scale-btn py-2 px-2 rounded-xl border border-gray-300 bg-white text-base font-extrabold hover:bg-gray-100" aria-label="Fonte extra grande A mais mais">A++</button>
+                </div>
+            </div>
+
+            <!-- 2. Recursos Visuais e Cognitivos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" id="toggle-contrast" aria-pressed="false" onclick="toggleA11yFeature('high-contrast', this)" class="flex items-center gap-2.5 p-3 rounded-2xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-left transition-colors">
+                    <i class="ph-fill ph-contrast text-xl text-gray-800 shrink-0" aria-hidden="true"></i>
+                    <span class="text-xs font-bold text-gray-900">Alto Contraste</span>
+                </button>
+
+                <button type="button" id="toggle-grayscale" aria-pressed="false" onclick="toggleA11yFeature('grayscale', this)" class="flex items-center gap-2.5 p-3 rounded-2xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-left transition-colors">
+                    <i class="ph-fill ph-drop-half text-xl text-gray-800 shrink-0" aria-hidden="true"></i>
+                    <span class="text-xs font-bold text-gray-900">Escala de Cinza</span>
+                </button>
+
+                <button type="button" id="toggle-dyslexia" aria-pressed="false" onclick="toggleA11yFeature('dyslexia', this)" class="flex items-center gap-2.5 p-3 rounded-2xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-left transition-colors">
+                    <i class="ph-fill ph-text-aa text-xl text-gray-800 shrink-0" aria-hidden="true"></i>
+                    <span class="text-xs font-bold text-gray-900">Fonte Dislexia</span>
+                </button>
+
+                <button type="button" id="toggle-links" aria-pressed="false" onclick="toggleA11yFeature('highlight-links', this)" class="flex items-center gap-2.5 p-3 rounded-2xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-left transition-colors">
+                    <i class="ph-fill ph-cursor-click text-xl text-gray-800 shrink-0" aria-hidden="true"></i>
+                    <span class="text-xs font-bold text-gray-900">Destacar Botões</span>
+                </button>
+
+                <button type="button" id="toggle-motion" aria-pressed="false" onclick="toggleA11yFeature('reduce-motion', this)" class="flex items-center gap-2.5 p-3 rounded-2xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-left transition-colors">
+                    <i class="ph-fill ph-pause-circle text-xl text-gray-800 shrink-0" aria-hidden="true"></i>
+                    <span class="text-xs font-bold text-gray-900">Sem Animações</span>
+                </button>
+
+                <button type="button" id="toggle-guide" aria-pressed="false" onclick="toggleA11yFeature('reading-guide', this)" class="flex items-center gap-2.5 p-3 rounded-2xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-left transition-colors">
+                    <i class="ph-fill ph-ruler text-xl text-gray-800 shrink-0" aria-hidden="true"></i>
+                    <span class="text-xs font-bold text-gray-900">Guia de Leitura</span>
+                </button>
+            </div>
+
+            <!-- 3. Leitor de Voz e Audiodescrição (Web Speech API) -->
+            <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+                        <i class="ph-fill ph-speaker-high text-base" aria-hidden="true"></i> Leitor de Voz (PT-BR)
+                    </span>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="readPageContent()" class="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i class="ph-fill ph-play" aria-hidden="true"></i> Ler Cardápio
+                    </button>
+                    <button type="button" onclick="readCartSummary()" class="py-2 px-3 rounded-xl bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i class="ph-fill ph-shopping-bag" aria-hidden="true"></i> Ler Sacola
+                    </button>
+                </div>
+
+                <button type="button" id="toggle-auto-tts" aria-pressed="false" onclick="toggleAutoTTS(this)" class="w-full py-2.5 px-3 rounded-xl border border-blue-300 bg-white hover:bg-blue-100 text-blue-950 text-xs font-bold flex items-center justify-between">
+                    <span>Leitura automática ao focar/passar mouse</span>
+                    <span id="auto-tts-badge" class="px-2 py-0.5 rounded-md bg-gray-200 text-gray-700 text-[10px] font-extrabold">OFF</span>
+                </button>
+            </div>
+
+            <!-- 4. Restaurar Padrões -->
+            <button type="button" onclick="resetAllAccessibility()" class="w-full py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-extrabold flex items-center justify-center gap-2">
+                <i class="ph-bold ph-arrow-counter-clockwise" aria-hidden="true"></i>
+                Restaurar Padrões de Acessibilidade
+            </button>
+        </div>
+    </aside>
+
+    <!-- Cabeçalho Fixo -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between py-3 md:h-20 gap-3">
+                
+                <!-- Logo e Informações de Entrega -->
+                <div class="flex items-center justify-between">
+                    <a href="#main-content" onclick="resetFilters(event)" aria-label="FoodExpress Restaurante Digital - Voltar ao início e mostrar todos os itens" class="flex items-center gap-2.5 group">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-orange flex items-center justify-center text-white shadow-md shadow-brand-600/20 group-hover:scale-105 transition-transform">
+                            <i class="ph-fill ph-moped text-2xl" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xl font-extrabold tracking-tight text-gray-900">Food<span class="text-brand-600">Express</span></span>
+                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-green-100 text-green-800">Aberto</span>
+                            </div>
+                            <p class="text-xs text-gray-600 font-medium">Restaurante Digital • 30-45 min</p>
+                        </div>
+                    </a>
+
+                    <!-- Botão Carrinho Mobile -->
+                    <button 
+                        type="button"
+                        onclick="toggleCart(true)" 
+                        aria-label="Abrir sacola de compras"
+                        class="md:hidden relative flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow-md shadow-brand-600/20 active:scale-95 transition-all"
+                    >
+                        <i class="ph-bold ph-shopping-bag text-lg" aria-hidden="true"></i>
+                        <span id="cart-total-mobile">R$ 0,00</span>
+                        <span id="cart-badge-mobile" class="absolute -top-2 -right-2 bg-gray-900 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">0</span>
+                    </button>
+                </div>
+
+                <!-- Barra de Busca Funcional -->
+                <div class="flex-1 max-w-xl w-full" role="search">
+                    <label for="search-input" class="sr-only">Buscar prato, hambúrguer, bebida ou sobremesa no cardápio</label>
+                    <div class="relative">
+                        <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-lg" aria-hidden="true"></i>
+                        <input 
+                            type="search" 
+                            id="search-input" 
+                            oninput="handleSearch(this.value)"
+                            placeholder="Busque por prato, hambúrguer, suco, doce..." 
+                            class="w-full pl-10 pr-10 py-2.5 bg-gray-100 hover:bg-gray-200/70 focus:bg-white border border-gray-300 focus:border-brand-600 rounded-xl text-sm text-gray-900 placeholder-gray-600 transition-all"
+                        >
+                        <button 
+                            type="button"
+                            id="clear-search-btn" 
+                            onclick="clearSearch()" 
+                            aria-label="Limpar busca"
+                            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-900 p-1"
+                        >
+                            <i class="ph-bold ph-x text-sm" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botão Carrinho Desktop -->
+                <div class="hidden md:flex items-center gap-3">
+                    <button 
+                        type="button"
+                        id="active-order-btn" 
+                        onclick="openTrackingModal()" 
+                        aria-label="Acompanhar status do pedido em andamento"
+                        class="hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold hover:bg-amber-100 transition-colors"
+                    >
+                        <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-600"></span>
+                        </span>
+                        Acompanhar Pedido
+                    </button>
+
+                    <button 
+                        type="button"
+                        onclick="toggleCart(true)" 
+                        aria-label="Abrir sacola de compras"
+                        class="relative flex items-center gap-3 bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-md shadow-brand-600/20 hover:shadow-lg transition-all active:scale-95"
+                    >
+                        <i class="ph-bold ph-shopping-bag text-xl" aria-hidden="true"></i>
+                        <div class="text-left leading-tight">
+                            <span class="block text-[11px] text-red-100 font-normal">Sua Sacola</span>
+                            <span id="cart-total-desktop" class="font-bold">R$ 0,00</span>
+                        </div>
+                        <span id="cart-badge-desktop" class="ml-1 bg-white text-brand-700 text-xs font-extrabold px-2 py-0.5 rounded-lg">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Promocional Hero -->
+    <section aria-labelledby="hero-heading" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-700 via-brand-600 to-brand-orange text-white p-6 sm:p-8 shadow-lg">
+            <div class="relative z-10 max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 backdrop-blur-sm text-xs font-bold uppercase tracking-wider mb-3">
+                    <i class="ph-fill ph-sparkle" aria-hidden="true"></i> Promoção de Boas-Vindas
+                </span>
+                <h1 id="hero-heading" class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
+                    Fome de comida boa? Peça agora no FoodExpress!
+                </h1>
+                <p class="text-white text-sm sm:text-base mb-5">
+                    Pratos preparados na hora com ingredientes selecionados. Use o cupom <strong class="bg-white text-brand-700 px-2 py-0.5 rounded-md font-extrabold select-all">PRIMEIRA10</strong> e ganhe 10% OFF no seu pedido!
+                </p>
+                <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-semibold text-white">
+                    <span class="flex items-center gap-1.5 bg-black/25 px-3 py-1.5 rounded-xl">
+                        <i class="ph-fill ph-star text-yellow-300 text-base" aria-hidden="true"></i> 4.9 (1.200+ avaliações)
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-black/25 px-3 py-1.5 rounded-xl">
+                        <i class="ph-fill ph-moped text-base" aria-hidden="true"></i> Entrega fixa R$ 6,90
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-black/25 px-3 py-1.5 rounded-xl">
+                        <i class="ph-fill ph-clock text-base" aria-hidden="true"></i> Entrega rápida
+                    </span>
+                </div>
+            </div>
+            <!-- Elemento decorativo -->
+            <div class="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 items-center justify-center opacity-20 pointer-events-none" aria-hidden="true">
+                <i class="ph-fill ph-hamburger text-[180px]"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navegação por Abas (Categorias WCAG Tablist) -->
+    <nav aria-label="Categorias do cardápio" class="sticky top-[116px] md:top-20 z-20 bg-gray-50/95 backdrop-blur-md border-b border-gray-200 mt-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex items-center justify-between gap-4">
+                <div 
+                    id="category-tabs" 
+                    role="tablist" 
+                    aria-label="Filtrar cardápio por categoria"
+                    class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1 w-full"
+                >
+                    <!-- Aba: Todos -->
+                    <button 
+                        type="button"
+                        role="tab"
+                        id="tab-todos"
+                        aria-selected="true"
+                        aria-controls="menu-panel"
+                        tabindex="0"
+                        onclick="setCategory('todos')" 
+                        data-category="todos" 
+                        class="tab-btn active flex items-center gap-2.5 px-5 py-2.5 rounded-2xl font-bold text-sm whitespace-nowrap transition-all bg-brand-600 text-white shadow-md shadow-brand-600/20"
+                    >
+                        <i class="ph-fill ph-fork-knife text-lg" aria-hidden="true"></i>
+                        <span>Todos</span>
+                        <span class="count-badge text-xs px-2 py-0.5 rounded-full bg-white/20 text-white">13</span>
+                    </button>
+
+                    <!-- Aba: Comidas -->
+                    <button 
+                        type="button"
+                        role="tab"
+                        id="tab-comidas"
+                        aria-selected="false"
+                        aria-controls="menu-panel"
+                        tabindex="-1"
+                        onclick="setCategory('comidas')" 
+                        data-category="comidas" 
+                        class="tab-btn flex items-center gap-2.5 px-5 py-2.5 rounded-2xl font-bold text-sm whitespace-nowrap transition-all bg-white text-gray-800 hover:bg-gray-100 border border-gray-300"
+                    >
+                        <i class="ph-fill ph-hamburger text-lg text-brand-600" aria-hidden="true"></i>
+                        <span>Comidas</span>
+                        <span class="count-badge text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">5</span>
+                    </button>
+
+                    <!-- Aba: Bebidas -->
+                    <button 
+                        type="button"
+                        role="tab"
+                        id="tab-bebidas"
+                        aria-selected="false"
+                        aria-controls="menu-panel"
+                        tabindex="-1"
+                        onclick="setCategory('bebidas')" 
+                        data-category="bebidas" 
+                        class="tab-btn flex items-center gap-2.5 px-5 py-2.5 rounded-2xl font-bold text-sm whitespace-nowrap transition-all bg-white text-gray-800 hover:bg-gray-100 border border-gray-300"
+                    >
+                        <i class="ph-fill ph-brandy text-lg text-sky-600" aria-hidden="true"></i>
+                        <span>Bebidas</span>
+                        <span class="count-badge text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">4</span>
+                    </button>
+
+                    <!-- Aba: Doces -->
+                    <button 
+                        type="button"
+                        role="tab"
+                        id="tab-doces"
+                        aria-selected="false"
+                        aria-controls="menu-panel"
+                        tabindex="-1"
+                        onclick="setCategory('doces')" 
+                        data-category="doces" 
+                        class="tab-btn flex items-center gap-2.5 px-5 py-2.5 rounded-2xl font-bold text-sm whitespace-nowrap transition-all bg-white text-gray-800 hover:bg-gray-100 border border-gray-300"
+                    >
+                        <i class="ph-fill ph-cake text-lg text-pink-600" aria-hidden="true"></i>
+                        <span>Doces</span>
+                        <span class="count-badge text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">4</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal: Grade de Produtos -->
+    <main id="main-content" tabindex="-1" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[60vh]">
+        <div id="menu-panel" role="tabpanel" aria-labelledby="tab-todos">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                    <h2 id="section-title" class="text-xl sm:text-2xl font-extrabold text-gray-900">Cardápio Completo</h2>
+                    <p id="section-subtitle" class="text-sm text-gray-600">Escolha seus itens favoritos e monte seu pedido</p>
+                </div>
+                <span id="results-count" class="text-xs font-bold text-gray-700 bg-white px-3.5 py-2 rounded-xl border border-gray-300">
+                    13 itens encontrados
+                </span>
+            </div>
+
+            <!-- Grid de Produtos -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Os cards serão renderizados via JavaScript -->
+            </div>
+
+            <!-- Estado Vazio (Quando a busca não retorna resultados) -->
+            <div id="empty-state" role="status" class="hidden flex-col items-center justify-center py-16 text-center bg-white rounded-3xl border border-gray-300 p-6">
+                <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 mb-4">
+                    <i class="ph ph-magnifying-glass text-3xl" aria-hidden="true"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 mb-1">Nenhum item encontrado</h3>
+                <p class="text-sm text-gray-600 max-w-md mb-5">Não encontramos nenhum produto com o termo buscado. Tente buscar por outro ingrediente ou explore nossas categorias.</p>
+                <button type="button" onclick="resetFilters()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl transition-colors">
+                    Ver todo o cardápio
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-600">
+            <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold">
+                    <i class="ph-fill ph-moped" aria-hidden="true"></i>
+                </span>
+                <span class="font-bold text-gray-900">FoodExpress: Restaurante Digital</span>
+            </div>
+            <p class="text-center sm:text-right">© 2026 FoodExpress Delivery • Compromisso com Acessibilidade Universal.</p>
+        </div>
+    </footer>
+
+    <!-- Modal de Detalhes e Personalização do Produto -->
+    <div 
+        id="product-modal" 
+        role="dialog" 
+        aria-modal="true" 
+        aria-labelledby="modal-title"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs transition-opacity"
+    >
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl transform transition-all animate-card">
+            <div class="relative h-56 sm:h-64 bg-gray-200">
+                <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
+                <button 
+                    type="button"
+                    onclick="closeProductModal()" 
+                    aria-label="Fechar detalhes do produto"
+                    class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-gray-900 flex items-center justify-center shadow-md transition-transform active:scale-95"
+                >
+                    <i class="ph-bold ph-x text-lg" aria-hidden="true"></i>
+                </button>
+                <span id="modal-badge" class="absolute bottom-4 left-4 px-3 py-1 rounded-full text-xs font-bold bg-black/80 text-white backdrop-blur-xs"></span>
+            </div>
+            
+            <div class="p-6">
+                <div class="flex items-start justify-between gap-4 mb-2">
+                    <h3 id="modal-title" class="text-xl font-extrabold text-gray-900"></h3>
+                    <span id="modal-price" class="text-xl font-extrabold text-brand-600 whitespace-nowrap"></span>
+                </div>
+                
+                <div class="flex items-center gap-3 text-xs font-medium text-gray-600 mb-3">
+                    <span class="flex items-center gap-1 text-amber-600 font-bold">
+                        <i class="ph-fill ph-star" aria-hidden="true"></i> <span id="modal-rating"></span>
+                    </span>
+                    <span aria-hidden="true">•</span>
+                    <span class="flex items-center gap-1">
+                        <i class="ph ph-clock" aria-hidden="true"></i> <span id="modal-time"></span>
+                    </span>
+                </div>
+                
+                <p id="modal-desc" class="text-sm text-gray-700 leading-relaxed mb-5"></p>
+                
+                <!-- Campo de Observação do Item -->
+                <div class="mb-6">
+                    <label for="modal-note" class="flex items-center justify-between text-xs font-bold text-gray-800 uppercase tracking-wider mb-2">
+                        <span>Alguma observação?</span>
+                        <span class="text-gray-500 font-normal">Opcional</span>
+                    </label>
+                    <textarea 
+                        id="modal-note" 
+                        rows="2" 
+                        placeholder="Ex: Tirar cebola, ponto da carne bem passado, mandar talheres..."
+                        class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-300 rounded-xl focus:border-brand-600 focus:bg-white transition-colors resize-none"
+                    ></textarea>
+                </div>
+
+                <!-- Controle de Quantidade e Botão Adicionar -->
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center border border-gray-300 rounded-xl bg-gray-50 p-1" role="group" aria-label="Controle de quantidade">
+                        <button type="button" onclick="changeModalQty(-1)" aria-label="Diminuir quantidade" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-800 hover:bg-white hover:text-brand-600 font-bold transition-colors">
+                            <i class="ph-bold ph-minus" aria-hidden="true"></i>
+                        </button>
+                        <span id="modal-qty" aria-live="polite" class="w-10 text-center font-extrabold text-gray-900">1</span>
+                        <button type="button" onclick="changeModalQty(1)" aria-label="Aumentar quantidade" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-800 hover:bg-white hover:text-brand-600 font-bold transition-colors">
+                            <i class="ph-bold ph-plus" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="confirmAddFromModal()" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 px-5 rounded-xl shadow-md shadow-brand-600/20 flex items-center justify-between transition-all active:scale-98">
+                        <span>Adicionar</span>
+                        <span id="modal-subtotal">R$ 0,00</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drawer Lateral do Carrinho de Compras -->
+    <div 
+        id="cart-drawer" 
+        role="dialog" 
+        aria-modal="true" 
+        aria-labelledby="cart-drawer-title"
+        class="fixed inset-0 z-50 hidden"
+    >
+        <!-- Backdrop escuro -->
+        <div onclick="toggleCart(false)" class="fixed inset-0 bg-black/55 backdrop-blur-xs transition-opacity" aria-hidden="true"></div>
+        
+        <!-- Painel Lateral -->
+        <div class="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col z-10">
+            
+            <!-- Cabeçalho do Carrinho -->
+            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between bg-white">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                        <i class="ph-fill ph-shopping-bag text-xl" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h2 id="cart-drawer-title" class="text-lg font-extrabold text-gray-900">Sua Sacola</h2>
+                        <p class="text-xs text-gray-600">FoodExpress: Restaurante Digital</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleCart(false)" aria-label="Fechar sacola de compras" class="p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors">
+                    <i class="ph-bold ph-x text-xl" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <!-- Corpo Rolável do Carrinho -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                
+                <!-- Lista de Itens no Carrinho -->
+                <div id="cart-items-container" class="space-y-4">
+                    <!-- Itens renderizados dinamicamente -->
+                </div>
+
+                <!-- Carrinho Vazio -->
+                <div id="cart-empty-view" class="flex flex-col items-center justify-center py-12 text-center">
+                    <div class="w-20 h-20 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center mb-4">
+                        <i class="ph ph-shopping-bag-open text-4xl" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-gray-900 mb-1">Sua sacola está vazia</h3>
+                    <p class="text-xs text-gray-600 max-w-xs mb-5">Adicione pratos deliciosos, bebidas geladas ou sobremesas do nosso cardápio.</p>
+                    <button type="button" onclick="toggleCart(false)" class="px-5 py-2.5 bg-brand-600 text-white text-sm font-bold rounded-xl hover:bg-brand-700 transition-colors">
+                        Explorar Cardápio
+                    </button>
+                </div>
+
+                <!-- Seção de Cupom e Checkout -->
+                <div id="cart-checkout-section" class="hidden space-y-6 pt-4 border-t border-gray-200">
+                    
+                    <!-- Cupom de Desconto -->
+                    <div>
+                        <label for="coupon-input" class="block text-xs font-bold uppercase tracking-wider text-gray-800 mb-2">Cupom de Desconto</label>
+                        <div class="flex gap-2">
+                            <div class="relative flex-1">
+                                <i class="ph ph-ticket absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-lg" aria-hidden="true"></i>
+                                <input 
+                                    type="text" 
+                                    id="coupon-input" 
+                                    placeholder="Ex: PRIMEIRA10" 
+                                    aria-describedby="coupon-feedback"
+                                    class="w-full pl-9 pr-3 py-2.5 text-sm uppercase bg-gray-50 border border-gray-300 rounded-xl focus:border-brand-600 focus:bg-white"
+                                >
+                            </div>
+                            <button type="button" onclick="applyCoupon()" class="px-4 py-2.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold rounded-xl transition-colors">
+                                Aplicar
+                            </button>
+                        </div>
+                        <p id="coupon-feedback" role="alert" class="text-xs mt-1.5 hidden"></p>
+                    </div>
+
+                    <!-- Resumo de Valores -->
+                    <div class="bg-gray-50 rounded-2xl p-4 space-y-2.5 text-sm border border-gray-300">
+                        <div class="flex justify-between text-gray-700">
+                            <span>Subtotal</span>
+                            <span id="summary-subtotal" class="font-semibold">R$ 0,00</span>
+                        </div>
+                        <div class="flex justify-between text-gray-700">
+                            <span>Taxa de entrega</span>
+                            <span id="summary-delivery" class="font-semibold">R$ 6,90</span>
+                        </div>
+                        <div id="summary-discount-row" class="hidden justify-between text-green-700 font-bold">
+                            <span>Desconto (PRIMEIRA10)</span>
+                            <span id="summary-discount">- R$ 0,00</span>
+                        </div>
+                        <div class="pt-2.5 border-t border-gray-300 flex justify-between text-base font-extrabold text-gray-900">
+                            <span>Total</span>
+                            <span id="summary-total" class="text-brand-600">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <!-- Formulário de Entrega e Pagamento -->
+                    <form id="checkout-form" onsubmit="submitOrder(event)" novalidate class="space-y-4">
+                        <h3 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
+                            <i class="ph-fill ph-map-pin text-brand-600" aria-hidden="true"></i> Dados para Entrega
+                        </h3>
+
+                        <div>
+                            <label for="customer-name" class="block text-xs font-bold text-gray-800 mb-1">Seu Nome *</label>
+                            <input type="text" id="customer-name" required aria-required="true" aria-describedby="name-error" placeholder="Como podemos te chamar?" class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-300 rounded-xl focus:border-brand-600 focus:bg-white">
+                            <p id="name-error" role="alert" class="hidden text-xs text-red-600 font-semibold mt-1">Por favor, informe o seu nome.</p>
+                        </div>
+
+                        <div>
+                            <label for="customer-address" class="block text-xs font-bold text-gray-800 mb-1">Endereço Completo *</label>
+                            <input type="text" id="customer-address" required aria-required="true" aria-describedby="address-error" placeholder="Rua, número, bairro e complemento" class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-300 rounded-xl focus:border-brand-600 focus:bg-white">
+                            <p id="address-error" role="alert" class="hidden text-xs text-red-600 font-semibold mt-1">Por favor, informe o endereço completo de entrega.</p>
+                        </div>
+
+                        <fieldset>
+                            <legend class="block text-xs font-bold text-gray-800 mb-1.5">Forma de Pagamento *</legend>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="payment" value="PIX" checked class="peer sr-only">
+                                    <div class="p-2.5 text-center rounded-xl border border-gray-300 bg-gray-50 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-700 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600 transition-all">
+                                        <i class="ph-fill ph-qr-code text-xl block mx-auto mb-1" aria-hidden="true"></i>
+                                        <span class="text-xs font-bold">PIX</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="payment" value="Cartão de Crédito" class="peer sr-only">
+                                    <div class="p-2.5 text-center rounded-xl border border-gray-300 bg-gray-50 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-700 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600 transition-all">
+                                        <i class="ph-fill ph-credit-card text-xl block mx-auto mb-1" aria-hidden="true"></i>
+                                        <span class="text-xs font-bold">Cartão</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="payment" value="Dinheiro" class="peer sr-only">
+                                    <div class="p-2.5 text-center rounded-xl border border-gray-300 bg-gray-50 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-700 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600 transition-all">
+                                        <i class="ph-fill ph-money text-xl block mx-auto mb-1" aria-hidden="true"></i>
+                                        <span class="text-xs font-bold">Dinheiro</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <div>
+                            <label for="order-notes" class="block text-xs font-bold text-gray-800 mb-1">Observações da Entrega (Opcional)</label>
+                            <input type="text" id="order-notes" placeholder="Ex: Troco para R$ 100, tocar interfone 12..." class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-300 rounded-xl focus:border-brand-600 focus:bg-white">
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-6 bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm rounded-xl shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition-all active:scale-98">
+                            <span>Finalizar Pedido</span>
+                            <i class="ph-bold ph-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação e Acompanhamento em Tempo Real do Pedido -->
+    <div 
+        id="tracking-modal" 
+        role="dialog" 
+        aria-modal="true" 
+        aria-labelledby="tracking-modal-title"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+    >
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl p-6 sm:p-8 animate-card">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800 mb-1">
+                        <i class="ph-fill ph-check-circle" aria-hidden="true"></i> Pedido Confirmado
+                    </span>
+                    <h3 id="tracking-modal-title" class="text-2xl font-extrabold text-gray-900">Pedido <span id="track-order-id" class="text-brand-600">#4829</span></h3>
+                </div>
+                <button type="button" onclick="closeTrackingModal()" aria-label="Fechar acompanhamento do pedido" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center justify-center transition-colors">
+                    <i class="ph-bold ph-x text-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <!-- Linha do Tempo de Status Simulado -->
+            <div class="bg-gray-50 rounded-2xl p-5 border border-gray-300 mb-6">
+                <div class="flex items-center justify-between text-xs font-bold text-gray-700 mb-4">
+                    <span>Status em tempo real</span>
+                    <span class="text-brand-600">Previsão: 30-40 min</span>
+                </div>
+
+                <ol class="space-y-4 relative before:absolute before:left-4 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-300">
+                    <!-- Passo 1 -->
+                    <li id="step-1" class="relative flex items-center gap-4">
+                        <div class="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center z-10 shadow-sm">
+                            <i class="ph-bold ph-check text-sm" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-gray-900">Pedido recebido</p>
+                            <p class="text-xs text-gray-600">O restaurante já confirmou o seu pedido.</p>
+                        </div>
+                    </li>
+
+                    <!-- Passo 2 -->
+                    <li id="step-2" class="relative flex items-center gap-4 opacity-60 transition-opacity duration-500">
+                        <div id="step-2-icon" class="w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center z-10">
+                            <i class="ph-fill ph-cooking-pot text-sm" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-gray-900">Em preparação</p>
+                            <p class="text-xs text-gray-600">Nossos chefs estão preparando tudo com carinho.</p>
+                        </div>
+                    </li>
+
+                    <!-- Passo 3 -->
+                    <li id="step-3" class="relative flex items-center gap-4 opacity-60 transition-opacity duration-500">
+                        <div id="step-3-icon" class="w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center z-10">
+                            <i class="ph-fill ph-moped text-sm" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-gray-900">Saiu para entrega</p>
+                            <p class="text-xs text-gray-600">O entregador está a caminho do seu endereço!</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- Resumo do Pedido Realizado -->
+            <div class="space-y-3 text-sm border-t border-gray-200 pt-4 mb-6">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Cliente:</span>
+                    <span id="track-customer" class="font-bold text-gray-900"></span>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-gray-600 shrink-0">Entrega em:</span>
+                    <span id="track-address" class="font-semibold text-gray-800 text-right"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Pagamento:</span>
+                    <span id="track-payment" class="font-semibold text-gray-800"></span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-gray-200">
+                    <span class="font-bold text-gray-900">Total Pago:</span>
+                    <span id="track-total" class="font-extrabold text-brand-600 text-base"></span>
+                </div>
+            </div>
+
+            <button type="button" onclick="closeTrackingModal()" class="w-full py-3 bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm rounded-xl transition-colors">
+                Voltar ao Cardápio
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DADOS DO CARDÁPIO (COMIDAS, BEBIDAS, DOCES)
+        // ==========================================
+        const menuItems = [
+            // COMIDAS (5 itens)
+            {
+                id: 1,
+                name: "Smash Burger Duplo Bacon",
+                category: "comidas",
+                price: 34.90,
+                rating: "4.9",
+                prepTime: "25-35 min",
+                badge: "Mais Vendido",
+                description: "Dois blends bovinos de 100g prensados na chapa, queijo cheddar inglês derretido, bacon crocante, cebola caramelizada e molho especial da casa no pão brioche selado.",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "ea580c"
+            },
+            {
+                id: 2,
+                name: "Pizza Margherita Napolitana",
+                category: "comidas",
+                price: 49.90,
+                rating: "4.8",
+                prepTime: "30-40 min",
+                badge: "Artesanal",
+                description: "Massa de fermentação natural assada em forno de pedra, molho de tomates pelati italianos, mozzarella de búfala fresca, folhas de manjericão e azeite extravirgem.",
+                image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "dc2626"
+            },
+            {
+                id: 3,
+                name: "Executivo de Picanha Grelhada",
+                category: "comidas",
+                price: 54.90,
+                rating: "4.9",
+                prepTime: "30-45 min",
+                badge: "Chef Recomenda",
+                description: "Suculento corte de picanha grelhada na brasa (250g), acompanhado de arroz branco soltinho, feijão tropeiro tradicional, batatas rústicas e vinagrete fresco.",
+                image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "991b1b"
+            },
+            {
+                id: 4,
+                name: "Poke Havaiano de Salmão",
+                category: "comidas",
+                price: 44.50,
+                rating: "4.8",
+                prepTime: "20-30 min",
+                badge: "Leve & Fresco",
+                description: "Cubos de salmão fresco marinados no shoyu e óleo de gergelim, base de arroz japonês, manga, avocado, pepino japonês, cream cheese e crispy de couve.",
+                image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "0d9488"
+            },
+            {
+                id: 5,
+                name: "Lasanha à Bolonhesa Gratinada",
+                category: "comidas",
+                price: 39.90,
+                rating: "4.7",
+                prepTime: "25-35 min",
+                badge: "Clássico",
+                description: "Camadas intercaladas de massa fresca artesanal, autêntico ragu de carne bovina cozido lentamente, molho bechamel cremoso e muito queijo parmesão gratinado.",
+                image: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "b91c1c"
+            },
+
+            // BEBIDAS (4 itens)
+            {
+                id: 6,
+                name: "Suco Natural de Laranja (500ml)",
+                category: "bebidas",
+                price: 11.90,
+                rating: "4.9",
+                prepTime: "10-15 min",
+                badge: "100% Natural",
+                description: "Suco espremido na hora com laranjas selecionadas e docinhas, sem adição de açúcares ou conservantes. Servido bem gelado.",
+                image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "f59e0b"
+            },
+            {
+                id: 7,
+                name: "Limonada Suíça Cremosa",
+                category: "bebidas",
+                price: 13.50,
+                rating: "4.8",
+                prepTime: "10-15 min",
+                badge: "Refrescante",
+                description: "Batida na hora com limões taiti frescos, gelo triturado e um toque especial de leite condensado. Super refrescante!",
+                image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "16a34a"
+            },
+            {
+                id: 8,
+                name: "Milkshake de Morango Artesanal",
+                category: "bebidas",
+                price: 19.90,
+                rating: "4.9",
+                prepTime: "15-20 min",
+                badge: "Cremoso",
+                description: "Sorvete artesanal de creme batido com calda rústica de morangos frescos, finalizado com chantilly aerado e calda de frutas vermelhas (400ml).",
+                image: "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "db2777"
+            },
+            {
+                id: 9,
+                name: "Refrigerante Lata Gelado (350ml)",
+                category: "bebidas",
+                price: 6.90,
+                rating: "4.8",
+                prepTime: "5-10 min",
+                badge: "Super Gelado",
+                description: "Lata 350ml trincando de gelada para acompanhar o seu lanche ou refeição. Escolha o sabor nas observações (Cola, Guaraná ou Zero).",
+                image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "dc2626"
+            },
+
+            // DOCES (4 itens)
+            {
+                id: 10,
+                name: "Brownie Belga com Sorvete",
+                category: "doces",
+                price: 22.90,
+                rating: "5.0",
+                prepTime: "15-20 min",
+                badge: "Favorito",
+                description: "Brownie quentinho de chocolate meio amargo 70% com casquinha crocante, acompanhado de uma bola de sorvete de baunilha e calda quente de chocolate.",
+                image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "78350f"
+            },
+            {
+                id: 11,
+                name: "Petit Gâteau de Chocolate",
+                category: "doces",
+                price: 24.90,
+                rating: "4.9",
+                prepTime: "15-25 min",
+                badge: "Irresistível",
+                description: "Bolinho francês assado na hora com interior cremoso de chocolate derretido, servido com sorvete de creme e raspas de chocolate.",
+                image: "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "451a03"
+            },
+            {
+                id: 12,
+                name: "Pudim de Leite Condensado",
+                category: "doces",
+                price: 14.90,
+                rating: "4.9",
+                prepTime: "10-15 min",
+                badge: "Receita da Casa",
+                description: "Fatia generosa do clássico pudim brasileiro liso, cremoso e sem furinhos, banhado em calda dourada de caramelo artesanal.",
+                image: "https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "d97706"
+            },
+            {
+                id: 13,
+                name: "Açaí Completo no Pote (500ml)",
+                category: "doces",
+                price: 23.90,
+                rating: "4.8",
+                prepTime: "15-20 min",
+                badge: "Energia",
+                description: "Creme de açaí puro batido na hora com banana fatiada, morangos frescos, granola crocante, leite em pó e fio de leite condensado.",
+                image: "https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=800&q=80",
+                fallbackColor: "581c87"
+            }
+        ];
+
+        // ==========================================
+        // 2. ESTADO DA APLICAÇÃO & ACESSIBILIDADE
+        // ==========================================
+        let currentCategory = 'todos';
+        let searchQuery = '';
+        let cart = [];
+        let discountPercent = 0;
+        let appliedCouponCode = '';
+        const DELIVERY_FEE = 6.90;
+
+        let selectedProduct = null;
+        let modalQty = 1;
+        let trackingTimers = [];
+
+        // Estado de Acessibilidade
+        let autoTTS = false;
+        let isSpeaking = false;
+        let lastFocusedElement = null;
+
+        // ==========================================
+        // 3. MOTOR DE ACESSIBILIDADE UNIVERSAL (WCAG)
+        // ==========================================
+        function announceToScreenReader(message) {
+            const announcer = document.getElementById('sr-announcer');
+            if (!announcer) return;
+            announcer.textContent = '';
+            setTimeout(() => {
+                announcer.textContent = message;
+            }, 50);
+        }
+
+        function speakText(text, force = false) {
+            if (!('speechSynthesis' in window)) {
+                if (force) showToast('Seu navegador não suporta leitor de voz integrado.', 'error');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'pt-BR';
+            utterance.rate = 1.02;
+            utterance.pitch = 1;
+
+            utterance.onstart = () => {
+                isSpeaking = true;
+                updateTTSButtonUI();
+            };
+            utterance.onend = utterance.onerror = () => {
+                isSpeaking = false;
+                updateTTSButtonUI();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            updateTTSButtonUI();
+        }
+
+        function updateTTSButtonUI() {
+            const label = document.getElementById('quick-tts-label');
+            const btn = document.getElementById('quick-tts-btn');
+            if (!label || !btn) return;
+            if (isSpeaking) {
+                label.textContent = 'Parar Leitura';
+                btn.classList.replace('bg-blue-600', 'bg-red-600');
+                btn.classList.replace('hover:bg-blue-500', 'hover:bg-red-500');
+            } else {
+                label.textContent = 'Ouvir Cardápio';
+                btn.classList.replace('bg-red-600', 'bg-blue-600');
+                btn.classList.replace('hover:bg-red-500', 'hover:bg-blue-500');
+            }
+        }
+
+        function readPageContent() {
+            if (isSpeaking) {
+                stopSpeaking();
+                return;
+            }
+            const title = document.getElementById('section-title').textContent;
+            const visibleItems = menuItems.filter(item => {
+                const matchesCat = currentCategory === 'todos' || item.category === currentCategory;
+                const matchesSearch = item.name.toLowerCase().includes(searchQuery) || item.description.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            if (visibleItems.length === 0) {
+                speakText('Nenhum item encontrado no cardápio atual.', true);
+                return;
+            }
+
+            const itemsSummary = visibleItems.map((item, idx) => 
+                `Item ${idx + 1}: ${item.name}, por ${formatCurrency(item.price)}. ${item.description}`
+            ).join(' ');
+
+            speakText(`FoodExpress Restaurante Digital. ${title}. Exibindo ${visibleItems.length} opções. ${itemsSummary}`, true);
+        }
+
+        function readCartSummary() {
+            if (cart.length === 0) {
+                speakText('Sua sacola de compras está vazia no momento.', true);
+                return;
+            }
+            const { subtotal, delivery, discount, total } = calculateTotals();
+            const list = cart.map(item => `${item.qty} unidade de ${item.name}`).join(', ');
+            let summary = `Sua sacola contém: ${list}. Subtotal ${formatCurrency(subtotal)}. Taxa de entrega ${formatCurrency(delivery)}. `;
+            if (discount > 0) summary += `Desconto aplicado de ${formatCurrency(discount)}. `;
+            summary += `Total final de ${formatCurrency(total)}.`;
+            speakText(summary, true);
+        }
+
+        function toggleAutoTTS(btn) {
+            autoTTS = !autoTTS;
+            btn.setAttribute('aria-pressed', autoTTS);
+            const badge = document.getElementById('auto-tts-badge');
+            if (autoTTS) {
+                badge.textContent = 'ON';
+                badge.className = 'px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold';
+                speakText('Leitura automática ativada. Passe o mouse ou navegue com Tab pelos botões e pratos para ouvi-los.', true);
+            } else {
+                badge.textContent = 'OFF';
+                badge.className = 'px-2 py-0.5 rounded-md bg-gray-200 text-gray-700 text-[10px] font-extrabold';
+                stopSpeaking();
+                announceToScreenReader('Leitura automática desativada.');
+            }
+        }
+
+        function toggleA11yPanel(forceState) {
+            const panel = document.getElementById('a11y-panel');
+            const btn = document.getElementById('open-a11y-btn');
+            const isHidden = panel.classList.contains('hidden');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : isHidden;
+
+            if (shouldOpen) {
+                lastFocusedElement = document.activeElement;
+                panel.classList.remove('hidden');
+                btn.setAttribute('aria-expanded', 'true');
+                const firstFocusable = panel.querySelector('button');
+                if (firstFocusable) firstFocusable.focus();
+                announceToScreenReader('Painel de opções de acessibilidade aberto.');
+            } else {
+                panel.classList.add('hidden');
+                btn.setAttribute('aria-expanded', 'false');
+                if (lastFocusedElement) lastFocusedElement.focus();
+                announceToScreenReader('Painel de acessibilidade fechado.');
+            }
+        }
+
+        function setFontScale(scale) {
+            document.documentElement.style.setProperty('--font-scale', scale);
+            document.querySelectorAll('.font-scale-btn').forEach(btn => {
+                if (parseFloat(btn.dataset.scale) === scale) {
+                    btn.className = 'font-scale-btn py-2 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 text-xs font-extrabold';
+                } else {
+                    btn.className = 'font-scale-btn py-2 px-2 rounded-xl border border-gray-300 bg-white text-xs font-extrabold hover:bg-gray-100';
+                }
+            });
+            announceToScreenReader(`Tamanho do texto ajustado para ${Math.round(scale * 100)} por cento.`);
+        }
+
+        function toggleA11yFeature(feature, btn) {
+            const className = `a11y-${feature}`;
+            const isActive = document.documentElement.classList.toggle(className);
+            btn.setAttribute('aria-pressed', isActive);
+
+            if (isActive) {
+                btn.classList.add('border-blue-600', 'bg-blue-50');
+                btn.classList.remove('border-gray-200', 'bg-gray-50');
+            } else {
+                btn.classList.remove('border-blue-600', 'bg-blue-50');
+                btn.classList.add('border-gray-200', 'bg-gray-50');
+            }
+            announceToScreenReader(`${btn.innerText.trim()} ${isActive ? 'ativado' : 'desativado'}.`);
+        }
+
+        function resetAllAccessibility() {
+            const classes = [
+                'a11y-high-contrast',
+                'a11y-grayscale',
+                'a11y-dyslexia',
+                'a11y-highlight-links',
+                'a11y-reduce-motion',
+                'a11y-reading-guide'
+            ];
+            classes.forEach(c => document.documentElement.classList.remove(c));
+            setFontScale(1);
+
+            document.querySelectorAll('#a11y-panel button[aria-pressed]').forEach(btn => {
+                btn.setAttribute('aria-pressed', 'false');
+                btn.classList.remove('border-blue-600', 'bg-blue-50');
+                btn.classList.add('border-gray-200', 'bg-gray-50');
+            });
+
+            autoTTS = false;
+            const badge = document.getElementById('auto-tts-badge');
+            if (badge) {
+                badge.textContent = 'OFF';
+                badge.className = 'px-2 py-0.5 rounded-md bg-gray-200 text-gray-700 text-[10px] font-extrabold';
+            }
+            stopSpeaking();
+            showToast('Configurações de acessibilidade restauradas.');
+            announceToScreenReader('Todas as opções de acessibilidade foram restauradas para o padrão.');
+        }
+
+        // Régua Guia de Leitura acompanha o mouse
+        document.addEventListener('mousemove', (e) => {
+            if (document.documentElement.classList.contains('a11y-reading-guide')) {
+                const guide = document.getElementById('reading-guide-bar');
+                if (guide) guide.style.top = `${e.clientY}px`;
+            }
+        });
+
+        // Leitura automática ao focar ou passar o mouse (quando ativado)
+        document.addEventListener('focusin', (e) => {
+            if (!autoTTS) return;
+            const target = e.target;
+            const text = target.getAttribute('aria-label') || target.innerText || target.placeholder;
+            if (text && text.trim().length > 1) {
+                speakText(text.trim());
+            }
+        });
+
+        document.addEventListener('mouseover', (e) => {
+            if (!autoTTS) return;
+            const interactive = e.target.closest('button, a, article');
+            if (interactive && interactive !== window._lastHoveredA11y) {
+                window._lastHoveredA11y = interactive;
+                const text = interactive.getAttribute('aria-label') || interactive.innerText;
+                if (text && text.trim().length > 1) {
+                    speakText(text.trim().slice(0, 220));
+                }
+            }
+        });
+
+        // Atalhos de Teclado Globais (Alt+A, ESC e Setas nas Abas)
+        document.addEventListener('keydown', (e) => {
+            // Alt + A abre/fecha painel de acessibilidade
+            if (e.altKey && e.key.toLowerCase() === 'a') {
+                e.preventDefault();
+                toggleA11yPanel();
+                return;
+            }
+
+            // ESC fecha modais abertos
+            if (e.key === 'Escape') {
+                const a11yPanel = document.getElementById('a11y-panel');
+                const productModal = document.getElementById('product-modal');
+                const cartDrawer = document.getElementById('cart-drawer');
+                const trackingModal = document.getElementById('tracking-modal');
+
+                if (!a11yPanel.classList.contains('hidden')) toggleA11yPanel(false);
+                if (!productModal.classList.contains('hidden')) closeProductModal();
+                if (!cartDrawer.classList.contains('hidden')) toggleCart(false);
+                if (!trackingModal.classList.contains('hidden')) closeTrackingModal();
+            }
+
+            // Setas esquerda/direita nas abas de categoria (Padrão WAI-ARIA Tabs)
+            if (e.target.getAttribute('role') === 'tab') {
+                const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+                const index = tabs.indexOf(e.target);
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    const next = tabs[(index + 1) % tabs.length];
+                    next.focus();
+                    next.click();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    const prev = tabs[(index - 1 + tabs.length) % tabs.length];
+                    prev.focus();
+                    prev.click();
+                }
+            }
+        });
+
+        // Focus Trap para Modais
+        function trapFocusInModal(modalElement) {
+            const focusableSelectors = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+            modalElement.addEventListener('keydown', function(e) {
+                if (e.key !== 'Tab') return;
+                const focusables = Array.from(modalElement.querySelectorAll(focusableSelectors)).filter(el => el.offsetParent !== null);
+                if (focusables.length === 0) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            });
+        }
+
+        // ==========================================
+        // 4. FUNÇÕES UTILITÁRIAS
+        // ==========================================
+        function formatCurrency(value) {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgClass = type === 'success' ? 'bg-gray-900 text-white' : 'bg-red-600 text-white';
+            const iconClass = type === 'success' ? 'ph-fill ph-check-circle text-green-400' : 'ph-fill ph-warning-circle text-white';
+
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold transform transition-all duration-300 translate-y-4 opacity-0 pointer-events-auto border border-white/10`;
+            toast.innerHTML = `
+                <i class="${iconClass} text-xl shrink-0" aria-hidden="true"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            announceToScreenReader(message);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // ==========================================
+        // 5. FILTRAGEM E RENDERIZAÇÃO DO CARDÁPIO
+        // ==========================================
+        function setCategory(category) {
+            currentCategory = category;
+
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                const isTarget = tab.dataset.category === category;
+                const badge = tab.querySelector('.count-badge');
+                const icon = tab.querySelector('i');
+
+                tab.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+                tab.setAttribute('tabindex', isTarget ? '0' : '-1');
+
+                if (isTarget) {
+                    tab.className = 'tab-btn active flex items-center gap-2.5 px-5 py-2.5 rounded-2xl font-bold text-sm whitespace-nowrap transition-all bg-brand-600 text-white shadow-md shadow-brand-600/20';
+                    if (badge) badge.className = 'count-badge text-xs px-2 py-0.5 rounded-full bg-white/20 text-white';
+                    if (icon) icon.classList.add('text-white');
+                } else {
+                    tab.className = 'tab-btn flex items-center gap-2.5 px-5 py-2.5 rounded-2xl font-bold text-sm whitespace-nowrap transition-all bg-white text-gray-800 hover:bg-gray-100 border border-gray-300';
+                    if (badge) badge.className = 'count-badge text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700';
+                    if (icon) {
+                        icon.classList.remove('text-white');
+                        if (tab.dataset.category === 'comidas') icon.classList.add('text-brand-600');
+                        if (tab.dataset.category === 'bebidas') icon.classList.add('text-sky-600');
+                        if (tab.dataset.category === 'doces') icon.classList.add('text-pink-600');
+                    }
+                }
+            });
+
+            const panel = document.getElementById('menu-panel');
+            if (panel) panel.setAttribute('aria-labelledby', `tab-${category}`);
+
+            const titles = {
+                todos: { title: 'Cardápio Completo', sub: 'Explore todas as nossas delícias preparadas na hora' },
+                comidas: { title: 'Comidas & Pratos Principais', sub: 'Hambúrgueres artesanais, pizzas, massas e grelhados' },
+                bebidas: { title: 'Bebidas Geladas', sub: 'Sucos naturais, limonadas, milkshakes e refrigerantes' },
+                doces: { title: 'Doces & Sobremesas', sub: 'Para adoçar o seu dia com muito sabor' }
+            };
+
+            document.getElementById('section-title').textContent = titles[category].title;
+            document.getElementById('section-subtitle').textContent = titles[category].sub;
+
+            renderMenu();
+            announceToScreenReader(`Categoria ${titles[category].title} selecionada.`);
+        }
+
+        function handleSearch(value) {
+            searchQuery = value.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderMenu();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            handleSearch('');
+            input.focus();
+        }
+
+        function resetFilters(e) {
+            if (e) e.preventDefault();
+            clearSearch();
+            setCategory('todos');
+        }
+
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            const emptyState = document.getElementById('empty-state');
+            const resultsCount = document.getElementById('results-count');
+
+            const filtered = menuItems.filter(item => {
+                const matchesCat = currentCategory === 'todos' || item.category === currentCategory;
+                const matchesSearch = item.name.toLowerCase().includes(searchQuery) || 
+                                      item.description.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            const countText = `${filtered.length} ${filtered.length === 1 ? 'item encontrado' : 'itens encontrados'}`;
+            resultsCount.textContent = countText;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                announceToScreenReader('Nenhum item encontrado para a busca.');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+            grid.classList.remove('hidden');
+
+            grid.innerHTML = filtered.map(item => {
+                const fallbackUrl = `https://placehold.co/600x400/${item.fallbackColor}/ffffff?text=${encodeURIComponent(item.name)}`;
+                
+                let catIcon = 'ph-hamburger';
+                let catLabel = 'Comida';
+                if (item.category === 'bebidas') { catIcon = 'ph-brandy'; catLabel = 'Bebida'; }
+                if (item.category === 'doces') { catIcon = 'ph-cake'; catLabel = 'Doce'; }
+
+                return `
+                    <article aria-label="${item.name}, categoria ${catLabel}, preço ${formatCurrency(item.price)}" class="animate-card bg-white rounded-3xl border border-gray-300 overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                        <div>
+                            <!-- Imagem do Produto -->
+                            <div onclick="openProductModal(${item.id})" class="relative h-48 bg-gray-100 overflow-hidden cursor-pointer">
+                                <img 
+                                    src="${item.image}" 
+                                    alt="Foto ilustrativa de ${item.name}: ${item.description}" 
+                                    onerror="this.onerror=null;this.src='${fallbackUrl}';"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                >
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-white/95 text-gray-900 shadow-xs backdrop-blur-xs">
+                                    ${item.badge}
+                                </span>
+                                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-black/75 text-white backdrop-blur-xs flex items-center gap-1">
+                                    <i class="ph-fill ${catIcon}" aria-hidden="true"></i> ${catLabel}
+                                </span>
+                            </div>
+
+                            <!-- Informações do Produto -->
+                            <div class="p-5 pb-3">
+                                <div class="flex items-center justify-between text-xs text-gray-600 mb-1.5">
+                                    <span class="flex items-center gap-1 font-bold text-amber-600" aria-label="Avaliação ${item.rating} de 5 estrelas">
+                                        <i class="ph-fill ph-star" aria-hidden="true"></i> ${item.rating}
+                                    </span>
+                                    <span class="flex items-center gap-1" aria-label="Tempo estimado de preparo ${item.prepTime}">
+                                        <i class="ph ph-clock" aria-hidden="true"></i> ${item.prepTime}
+                                    </span>
+                                </div>
+
+                                <h3 class="text-base font-extrabold text-gray-900 mb-1.5">
+                                    <button type="button" onclick="openProductModal(${item.id})" class="text-left hover:text-brand-600 transition-colors line-clamp-1">
+                                        ${item.name}
+                                    </button>
+                                </h3>
+
+                                <p class="text-xs text-gray-600 leading-relaxed line-clamp-2">
+                                    ${item.description}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Preço e Botões de Ação -->
+                        <div class="px-5 pb-5 pt-2 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="block text-[11px] text-gray-500 font-medium">A partir de</span>
+                                <span class="text-lg font-extrabold text-gray-900">${formatCurrency(item.price)}</span>
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <button 
+                                    type="button"
+                                    onclick="openProductModal(${item.id})" 
+                                    aria-label="Personalizar observações e quantidade de ${item.name}"
+                                    class="p-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+                                >
+                                    <i class="ph-bold ph-sliders-horizontal text-base" aria-hidden="true"></i>
+                                </button>
+                                <button 
+                                    type="button"
+                                    onclick="quickAddToCart(${item.id})" 
+                                    aria-label="Adicionar uma unidade de ${item.name} à sacola por ${formatCurrency(item.price)}"
+                                    class="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-sm shadow-brand-600/20 active:scale-95 transition-all"
+                                >
+                                    <i class="ph-bold ph-plus text-sm" aria-hidden="true"></i>
+                                    <span>Adicionar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 6. MODAL DE DETALHES DO PRODUTO
+        // ==========================================
+        function openProductModal(id) {
+            const item = menuItems.find(p => p.id === id);
+            if (!item) return;
+
+            lastFocusedElement = document.activeElement;
+            selectedProduct = item;
+            modalQty = 1;
+
+            const fallbackUrl = `https://placehold.co/600x400/${item.fallbackColor}/ffffff?text=${encodeURIComponent(item.name)}`;
+            const imgEl = document.getElementById('modal-img');
+            imgEl.src = item.image;
+            imgEl.alt = `Foto de ${item.name}`;
+            imgEl.onerror = () => { imgEl.src = fallbackUrl; };
+
+            document.getElementById('modal-badge').textContent = item.badge;
+            document.getElementById('modal-title').textContent = item.name;
+            document.getElementById('modal-price').textContent = formatCurrency(item.price);
+            document.getElementById('modal-rating').textContent = item.rating;
+            document.getElementById('modal-time').textContent = item.prepTime;
+            document.getElementById('modal-desc').textContent = item.description;
+            document.getElementById('modal-note').value = '';
+            
+            updateModalTotals();
+
+            const modal = document.getElementById('product-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+
+            const closeBtn = modal.querySelector('button');
+            if (closeBtn) closeBtn.focus();
+            announceToScreenReader(`Detalhes de ${item.name}. Preço unitário ${formatCurrency(item.price)}.`);
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            selectedProduct = null;
+            if (lastFocusedElement) lastFocusedElement.focus();
+        }
+
+        function changeModalQty(delta) {
+            if (modalQty + delta < 1) return;
+            modalQty += delta;
+            updateModalTotals();
+            announceToScreenReader(`Quantidade: ${modalQty}`);
+        }
+
+        function updateModalTotals() {
+            document.getElementById('modal-qty').textContent = modalQty;
+            if (selectedProduct) {
+                document.getElementById('modal-subtotal').textContent = formatCurrency(selectedProduct.price * modalQty);
+            }
+        }
+
+        function confirmAddFromModal() {
+            if (!selectedProduct) return;
+            const note = document.getElementById('modal-note').value.trim();
+            addToCart(selectedProduct, modalQty, note);
+            closeProductModal();
+        }
+
+        // ==========================================
+        // 7. GERENCIAMENTO DO CARRINHO DE COMPRAS
+        // ==========================================
+        function quickAddToCart(id) {
+            const item = menuItems.find(p => p.id === id);
+            if (!item) return;
+            addToCart(item, 1, '');
+        }
+
+        function addToCart(product, qty, note) {
+            const existingIndex = cart.findIndex(item => item.id === product.id && item.note === note);
+
+            if (existingIndex > -1) {
+                cart[existingIndex].qty += qty;
+            } else {
+                cart.push({
+                    uid: Date.now() + Math.random(),
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    fallbackColor: product.fallbackColor,
+                    qty: qty,
+                    note: note
+                });
+            }
+
+            updateCartUI();
+            showToast(`${qty}x ${product.name} adicionado à sacola!`);
+        }
+
+        function updateItemQty(uid, delta) {
+            const index = cart.findIndex(item => item.uid === uid);
+            if (index === -1) return;
+
+            const itemName = cart[index].name;
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+                announceToScreenReader(`${itemName} removido da sacola.`);
+            } else {
+                announceToScreenReader(`Quantidade de ${itemName} atualizada para ${cart[index].qty}.`);
+            }
+            updateCartUI();
+        }
+
+        function removeItemFromCart(uid) {
+            const target = cart.find(item => item.uid === uid);
+            cart = cart.filter(item => item.uid !== uid);
+            updateCartUI();
+            showToast(`${target ? target.name : 'Item'} removido da sacola.`, 'error');
+        }
+
+        function applyCoupon() {
+            const input = document.getElementById('coupon-input');
+            const feedback = document.getElementById('coupon-feedback');
+            const code = input.value.trim().toUpperCase();
+
+            feedback.classList.remove('hidden', 'text-green-700', 'text-red-600');
+
+            if (code === 'PRIMEIRA10') {
+                discountPercent = 0.10;
+                appliedCouponCode = code;
+                feedback.textContent = 'Cupom PRIMEIRA10 aplicado! Você ganhou 10% de desconto.';
+                feedback.classList.add('text-green-700', 'font-bold');
+                showToast('Cupom de 10% aplicado com sucesso!');
+            } else if (code === '') {
+                discountPercent = 0;
+                appliedCouponCode = '';
+                feedback.textContent = 'Digite um código de cupom válido.';
+                feedback.classList.add('text-red-600', 'font-semibold');
+            } else {
+                discountPercent = 0;
+                appliedCouponCode = '';
+                feedback.textContent = 'Cupom inválido ou expirado. Tente "PRIMEIRA10".';
+                feedback.classList.add('text-red-600', 'font-semibold');
+            }
+
+            updateCartUI();
+        }
+
+        function calculateTotals() {
+            const subtotal = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+            const delivery = subtotal > 0 ? DELIVERY_FEE : 0;
+            const discount = subtotal * discountPercent;
+            const total = Math.max(0, subtotal + delivery - discount);
+
+            return { subtotal, delivery, discount, total };
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+            const { subtotal, delivery, discount, total } = calculateTotals();
+
+            document.getElementById('cart-badge-desktop').textContent = totalItems;
+            document.getElementById('cart-badge-mobile').textContent = totalItems;
+            document.getElementById('cart-total-desktop').textContent = formatCurrency(subtotal);
+            document.getElementById('cart-total-mobile').textContent = formatCurrency(subtotal);
+
+            const itemsContainer = document.getElementById('cart-items-container');
+            const emptyView = document.getElementById('cart-empty-view');
+            const checkoutSection = document.getElementById('cart-checkout-section');
+
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = '';
+                emptyView.classList.remove('hidden');
+                emptyView.classList.add('flex');
+                checkoutSection.classList.add('hidden');
+                return;
+            }
+
+            emptyView.classList.add('hidden');
+            emptyView.classList.remove('flex');
+            checkoutSection.classList.remove('hidden');
+
+            itemsContainer.innerHTML = cart.map(item => {
+                const fallbackUrl = `https://placehold.co/150x150/${item.fallbackColor}/ffffff?text=Item`;
+                return `
+                    <div class="flex gap-3.5 bg-white p-3 rounded-2xl border border-gray-300 shadow-2xs">
+                        <img 
+                            src="${item.image}" 
+                            alt="Foto de ${item.name}" 
+                            onerror="this.onerror=null;this.src='${fallbackUrl}';"
+                            class="w-16 h-16 rounded-xl object-cover shrink-0 bg-gray-100"
+                        >
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="text-sm font-bold text-gray-900 truncate">${item.name}</h4>
+                                <button type="button" onclick="removeItemFromCart(${item.uid})" aria-label="Remover ${item.name} da sacola" class="text-gray-500 hover:text-red-600 p-1 transition-colors">
+                                    <i class="ph ph-trash text-base" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            
+                            ${item.note ? `<p class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md mt-1 line-clamp-1">Obs: ${item.note}</p>` : ''}
+                            
+                            <div class="flex items-center justify-between mt-2.5">
+                                <span class="text-sm font-extrabold text-brand-600">${formatCurrency(item.price * item.qty)}</span>
+                                
+                                <div class="flex items-center gap-2 bg-gray-100 rounded-lg p-0.5 border border-gray-300">
+                                    <button type="button" onclick="updateItemQty(${item.uid}, -1)" aria-label="Diminuir quantidade de ${item.name}" class="w-7 h-7 rounded-md bg-white text-gray-800 hover:text-brand-600 flex items-center justify-center shadow-2xs font-bold text-xs">
+                                        <i class="ph-bold ph-minus" aria-hidden="true"></i>
+                                    </button>
+                                    <span class="text-xs font-extrabold w-5 text-center" aria-label="Quantidade ${item.qty}">${item.qty}</span>
+                                    <button type="button" onclick="updateItemQty(${item.uid}, 1)" aria-label="Aumentar quantidade de ${item.name}" class="w-7 h-7 rounded-md bg-white text-gray-800 hover:text-brand-600 flex items-center justify-center shadow-2xs font-bold text-xs">
+                                        <i class="ph-bold ph-plus" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('summary-subtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('summary-delivery').textContent = formatCurrency(delivery);
+            
+            const discountRow = document.getElementById('summary-discount-row');
+            if (discount > 0) {
+                discountRow.classList.remove('hidden');
+                discountRow.classList.add('flex');
+                document.getElementById('summary-discount').textContent = `- ${formatCurrency(discount)}`;
+            } else {
+                discountRow.classList.add('hidden');
+                discountRow.classList.remove('flex');
+            }
+
+            document.getElementById('summary-total').textContent = formatCurrency(total);
+        }
+
+        function toggleCart(open) {
+            const drawer = document.getElementById('cart-drawer');
+            if (open) {
+                lastFocusedElement = document.activeElement;
+                drawer.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                const closeBtn = drawer.querySelector('button');
+                if (closeBtn) closeBtn.focus();
+                announceToScreenReader('Sacola de compras aberta.');
+            } else {
+                drawer.classList.add('hidden');
+                document.body.style.overflow = '';
+                if (lastFocusedElement) lastFocusedElement.focus();
+                announceToScreenReader('Sacola de compras fechada.');
+            }
+        }
+
+        // ==========================================
+        // 8. FINALIZAÇÃO DE PEDIDO & STATUS EM TEMPO REAL
+        // ==========================================
+        function submitOrder(e) {
+            e.preventDefault();
+            if (cart.length === 0) return;
+
+            const nameInput = document.getElementById('customer-name');
+            const addressInput = document.getElementById('customer-address');
+            const nameError = document.getElementById('name-error');
+            const addressError = document.getElementById('address-error');
+
+            const name = nameInput.value.trim();
+            const address = addressInput.value.trim();
+
+            let hasError = false;
+
+            if (!name) {
+                nameInput.setAttribute('aria-invalid', 'true');
+                nameError.classList.remove('hidden');
+                if (!hasError) nameInput.focus();
+                hasError = true;
+            } else {
+                nameInput.removeAttribute('aria-invalid');
+                nameError.classList.add('hidden');
+            }
+
+            if (!address) {
+                addressInput.setAttribute('aria-invalid', 'true');
+                addressError.classList.remove('hidden');
+                if (!hasError) addressInput.focus();
+                hasError = true;
+            } else {
+                addressInput.removeAttribute('aria-invalid');
+                addressError.classList.add('hidden');
+            }
+
+            if (hasError) {
+                announceToScreenReader('Erro no formulário. Preencha seu nome e endereço completo para finalizar o pedido.');
+                return;
+            }
+
+            const payment = document.querySelector('input[name="payment"]:checked').value;
+            const { total } = calculateTotals();
+            const orderNumber = `#${Math.floor(1000 + Math.random() * 9000)}`;
+
+            document.getElementById('track-order-id').textContent = orderNumber;
+            document.getElementById('track-customer').textContent = name;
+            document.getElementById('track-address').textContent = address;
+            document.getElementById('track-payment').textContent = payment;
+            document.getElementById('track-total').textContent = formatCurrency(total);
+
+            resetTrackingSteps();
+
+            toggleCart(false);
+            openTrackingModal();
+
+            const activeBtn = document.getElementById('active-order-btn');
+            activeBtn.classList.remove('hidden');
+            activeBtn.classList.add('flex');
+
+            cart = [];
+            discountPercent = 0;
+            appliedCouponCode = '';
+            document.getElementById('coupon-input').value = '';
+            document.getElementById('coupon-feedback').classList.add('hidden');
+            updateCartUI();
+
+            announceToScreenReader(`Pedido ${orderNumber} confirmado com sucesso! Total de ${formatCurrency(total)}.`);
+            startTrackingSimulation();
+        }
+
+        function resetTrackingSteps() {
+            trackingTimers.forEach(t => clearTimeout(t));
+            trackingTimers = [];
+
+            const step2 = document.getElementById('step-2');
+            const step2Icon = document.getElementById('step-2-icon');
+            const step3 = document.getElementById('step-3');
+            const step3Icon = document.getElementById('step-3-icon');
+
+            step2.classList.add('opacity-60');
+            step2Icon.className = 'w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center z-10';
+
+            step3.classList.add('opacity-60');
+            step3Icon.className = 'w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center z-10';
+        }
+
+        function startTrackingSimulation() {
+            const t1 = setTimeout(() => {
+                const step2 = document.getElementById('step-2');
+                const step2Icon = document.getElementById('step-2-icon');
+                step2.classList.remove('opacity-60');
+                step2Icon.className = 'w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center z-10 shadow-sm animate-pulse';
+                showToast('Atualização: Seu pedido entrou em preparação na cozinha!');
+            }, 4000);
+
+            const t2 = setTimeout(() => {
+                const step2Icon = document.getElementById('step-2-icon');
+                step2Icon.className = 'w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center z-10 shadow-sm';
+
+                const step3 = document.getElementById('step-3');
+                const step3Icon = document.getElementById('step-3-icon');
+                step3.classList.remove('opacity-60');
+                step3Icon.className = 'w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center z-10 shadow-sm animate-bounce';
+                showToast('Atualização: O entregador saiu para entrega!');
+            }, 10000);
+
+            trackingTimers.push(t1, t2);
+        }
+
+        function openTrackingModal() {
+            lastFocusedElement = document.activeElement;
+            const modal = document.getElementById('tracking-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            const closeBtn = modal.querySelector('button');
+            if (closeBtn) closeBtn.focus();
+        }
+
+        function closeTrackingModal() {
+            const modal = document.getElementById('tracking-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            if (lastFocusedElement) lastFocusedElement.focus();
+        }
+
+        // ==========================================
+        // 9. INICIALIZAÇÃO
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMenu();
+            updateCartUI();
+
+            // Ativar Focus Trap nos diálogos e painéis modais
+            trapFocusInModal(document.getElementById('a11y-panel'));
+            trapFocusInModal(document.getElementById('product-modal'));
+            trapFocusInModal(document.getElementById('cart-drawer'));
+            trapFocusInModal(document.getElementById('tracking-modal'));
+        });
+    </script>
+</body>
+</html>
